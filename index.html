@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>Estudos - Gêneros Textuais (Multiview)</title>
+    <style>
+        :root {
+            --pastel-pink: #FFD1DC;
+            --pastel-blue: #AEC6CF;
+            --light-pink: #FFF0F5;
+            --light-blue: #E8F0F2;
+            --dark-text: #4A4A4A;
+            --white-bg: #FAFAFA;
+            --highlight-color: #FFD1DC;
+        }
+
+        * { box-sizing: border-box; }
+        
+        html, body {
+            overflow-x: clip; 
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--white-bg);
+            color: var(--dark-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* CABEÇALHO FIXO */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background-color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border-bottom: 3px solid var(--pastel-blue);
+        }
+
+        /* ABAS */
+        .tabs-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--light-blue);
+        }
+
+        .tab-btn {
+            background-color: transparent;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #777;
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn:hover {
+            color: #333;
+            background-color: var(--light-blue);
+        }
+
+        .tab-btn.active {
+            color: #333;
+            border-bottom: 4px solid var(--pastel-pink);
+            background-color: var(--light-pink);
+        }
+
+        .btn-foco-style {
+            color: #557A95;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-foco-style:hover {
+            background-color: var(--light-blue);
+            color: #333;
+        }
+
+        /* BARRA DE PESQUISA & LISTA DE RESULTADOS */
+        .global-search-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 8px 0;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        .search-container {
+            position: relative;
+            width: 94%;
+            max-width: 600px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 15px 8px 35px;
+            border: 2px solid var(--pastel-blue);
+            border-radius: 20px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #FAFAFA;
+            color: var(--dark-text);
+        }
+
+        .search-input:focus {
+            border-color: var(--pastel-pink);
+            background-color: #ffffff;
+            box-shadow: 0 2px 8px rgba(255, 209, 220, 0.4);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: #888;
+            pointer-events: none;
+        }
+
+        /* CAIXA SUSPENSA DE RESULTADOS */
+        .search-results-container {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 94%;
+            max-width: 600px;
+            background: #ffffff;
+            border: 1px solid var(--pastel-blue);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1001;
+        }
+
+        .search-results-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .search-results-list li {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .search-results-list li:last-child {
+            border-bottom: none;
+        }
+
+        .search-results-list a {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #333;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .search-results-list a:hover {
+            background-color: var(--light-pink);
+        }
+
+        .search-results-list a strong {
+            color: #557A95;
+        }
+
+        .search-no-results {
+            padding: 15px;
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        /* HIGHLIGHT DA PALAVRA BUSCADA */
+        mark.highlight {
+            background-color: var(--highlight-color);
+            color: #000;
+            padding: 0 2px;
+            border-radius: 3px;
+            font-weight: bold;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* CONTEÚDO DAS ABAS */
+        .tab-content {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            background-color: var(--pastel-pink);
+            width: 100%;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .header-border { border-bottom: 4px solid var(--pastel-blue); }
+        h1 { margin: 0; color: #333; font-size: 2rem; padding: 0 10px; }
+        
+        .subtitle {
+            color: #555;
+            margin-top: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 0 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 94%;
+            margin: 20px auto;
+        }
+
+        .card {
+            background-color: white;
+            border-left: 8px solid var(--pastel-blue);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #557A95;
+            border-bottom: 2px solid var(--pastel-pink);
+            padding-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .card p, .card li {
+            line-height: 1.6;
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .card ul { margin-top: 0; padding-left: 20px; }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            background-color: var(--pastel-blue);
+            color: #333;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .tag-pink { background-color: var(--pastel-pink); }
+
+        blockquote {
+            background-color: var(--light-pink);
+            border-left: 5px solid var(--pastel-pink);
+            margin: 20px 0;
+            padding: 15px;
+            font-style: italic;
+            color: #555;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: var(--light-blue);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid white;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th { background-color: var(--pastel-blue); color: #333; font-weight: bold; }
+
+        .flex-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 200px;
+            background-color: var(--light-blue);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .column h3 {
+            margin-top: 0;
+            color: #557A95;
+            font-size: 1.1rem;
+            text-align: center;
+            border-bottom: 2px solid white;
+            padding-bottom: 5px;
+        }
+
+        .column ul { list-style-type: none; padding-left: 0; margin: 0; }
+        .column li { margin-bottom: 5px; font-size: 0.95rem; text-align: center; }
+
+        footer {
+            margin-top: auto;
+            width: 100%;
+            text-align: center;
+            padding: 20px 10px;
+            background-color: var(--pastel-blue);
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .footer-border { border-top: 4px solid var(--pastel-pink); }
+        .reference-item {
+            margin-bottom: 10px;
+            padding-left: 30px;
+            text-indent: -30px;
+            text-align: left;
+            display: inline-block;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        @media (max-width: 768px) {
+            .container { width: 100%; padding: 0 12px; margin: 15px auto; }
+            .card { padding: 18px 15px; border-left-width: 5px; margin-bottom: 15px; }
+            .card h2 { font-size: 1.3rem; }
+            .card p, .card li { font-size: 1rem; }
+            
+            .tabs-container {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .tab-btn { padding: 10px 8px; font-size: 0.85rem; flex: 1 0 auto; text-align: center; }
+            header { padding: 12px 0; }
+            .flex-columns { gap: 10px; }
+            .column { min-width: 100%; }
+            th, td { padding: 10px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sticky-header">
+        <div class="tabs-container">
+            <button class="tab-btn btn-foco-style" onclick="toggleFullScreen()" id="btn-foco" title="Modo Foco">⛶</button>
+            <button class="tab-btn active" onclick="openTab(event, 'tab-guia')">Rápido</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-resumo')">Resumo</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-completa2')">Unidade 2.0</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-completa1')">Unidade 2</button>
+        </div>
+
+        <div class="global-search-wrapper" id="searchWrapper">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Buscar palavras-chave..." onkeyup="performSearch()" onfocus="toggleResultsDropdown()">
+            </div>
+            <div class="search-results-container" id="searchResults">
+                <ul class="search-results-list" id="resultsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-resumo" class="tab-content">
+        <header>
+            <div class="subtitle">📖 Gêneros Textuais e Textualidade: Resumo</div>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>Gêneros Textuais e Escrita Acadêmica</h2>
+                <p>No âmbito da vida universitária, as modalidades mais utilizadas são a produção escrita e a oral. Como a escrita não é praticada na mesma proporção que a fala, é comum surgirem mais dificuldades ao redigir textos.</p>
+                <p>Todas as nossas práticas de escrita são contornadas pela ideia de gênero textual. Os gêneros textuais referem-se aos textos materializados em situações comunicativas recorrentes. Eles se organizam dentro de certa estrutura composicional (padrões estruturais), ainda que não seja rigorosamente fixa.</p>
+                <p>Os gêneros podem ser divididos por seu grau de formalidade: informais (ex: bilhete, carta pessoal), semiformais (ex: artigo de opinião), formais (ex: resenha, artigo científico) e ultraformais (ex: ata de reunião, requerimento). No domínio acadêmico, predominam os gêneros formais.</p>
+                <div class="tag-container">
+                    <span class="tag">Gêneros Textuais</span>
+                    <span class="tag tag-pink">Formalidade</span>
+                    <span class="tag">Estrutura Composicional</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Tipologia Textual</h2>
+                <p>Enquanto os gêneros são históricos e sociais, o tipo textual designa uma espécie de construção teórica (sequência) definida pela sua natureza linguística. As categorias de tipos textuais são limitadas.</p>
+                <ul>
+                    <li><strong>Narração:</strong> Envolve relatar algo, englobando tempo, espaço e personagens.</li>
+                    <li><strong>Descrição:</strong> Detalha pessoas, objetos, lugares e situações.</li>
+                    <li><strong>Exposição:</strong> Informa e esclarece o leitor sobre um assunto de forma neutra.</li>
+                    <li><strong>Argumentação:</strong> Visa defender um ponto de vista e reunir argumentos para convencer o leitor.</li>
+                    <li><strong>Injunção:</strong> Dá instruções ou recomendações sobre como realizar uma ação (ex: manuais).</li>
+                </ul>
+                <p>É importante ressaltar que os tipos textuais (sequências tipológicas) são recorrentes dentro dos gêneros textuais.</p>
+                <div class="tag-container">
+                    <span class="tag tag-pink">Narração</span>
+                    <span class="tag tag-pink">Descrição</span>
+                    <span class="tag tag-pink">Exposição</span>
+                    <span class="tag tag-pink">Argumentação</span>
+                    <span class="tag tag-pink">Injunção</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Fatores de Textualidade</h2>
+                <p>Para que um texto seja compreendido como tal, ele depende de sete fatores principais de textualidade:</p>
+                <ul>
+                    <li><strong>Coesão:</strong> É a forma como partes do texto se interligam na superfície (uso de pronomes, conjunções, etc.).</li>
+                    <li><strong>Coerência:</strong> Relaciona-se ao sentido, à compreensão e à sequência lógica. A coerência está na cabeça do leitor.</li>
+                    <li><strong>Situacionalidade:</strong> Elementos que apontam para o contexto em que o texto foi redigido (fatores culturais, históricos, de tempo e espaço).</li>
+                    <li><strong>Informatividade:</strong> O grau de informação do texto (baixo, médio ou alto). O ideal é dosar informações conhecidas com dados novos.</li>
+                    <li><strong>Intertextualidade:</strong> O diálogo que um texto mantém com outros textos. É essencial na academia por meio das citações.</li>
+                    <li><strong>Intencionalidade:</strong> Os diversos modos como os sujeitos usam textos para perseguir e realizar suas intenções comunicativas.</li>
+                    <li><strong>Aceitabilidade:</strong> A atitude e a cooperação do leitor para aceitar a manifestação linguística e atribuir-lhe sentido.</li>
+                </ul>
+                <div class="tag-container">
+                    <span class="tag">Coesão e Coerência</span>
+                    <span class="tag">Intertextualidade</span>
+                    <span class="tag">Contexto e Sentido</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Era Digital: Hipertexto e Multimodalismo</h2>
+                <p><strong>Hipertexto:</strong> Com o advento da computação, o hipertexto ganhou força. Suas características incluem a não linearidade, fragmentariedade e interatividade. Ele dá ao leitor a liberdade de traçar seu próprio percurso de leitura através de links e referências.</p>
+                <p><strong>Multimodalismo:</strong> Refere-se a um tipo de comunicação que conjuga texto escrito, sons, imagens, vídeos e gestos para transmitir uma mensagem de forma mais efetiva e imersiva.</p>
+                <p><strong>Multiletramentos:</strong> Uma abordagem pedagógica que defende a necessidade da utilização de diferentes linguagens. Ser multiletrado significa ser capaz de compreender e utilizar os sentidos das formas, disposições gráficas, sons e cores do mundo contemporâneo.</p>
+                <div class="tag-container">
+                    <span class="tag tag-pink">Hipertexto</span>
+                    <span class="tag tag-pink">Multimodalismo</span>
+                    <span class="tag tag-pink">Multiletramentos</span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Desenvolvido com base no material "Unidade 2 - Gêneros Textuais e Escrita Acadêmica"
+        </footer>
+    </div>
+
+    <div id="tab-guia" class="tab-content active">
+        <header>
+            <div class="subtitle">📖 Guia de Leitura e Escrita Acadêmica</div>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>Gêneros e Tipos Textuais</h2>
+                <p><strong>Gêneros Textuais:</strong> São as formas como nos comunicamos na prática (ex: e-mail, resenha, receita). Eles se adaptam à situação social e variam do informal ao ultraformal.</p>
+                <p><strong>Tipos Textuais:</strong> São as estruturas teóricas que compõem os gêneros. As principais são narração, descrição, exposição, argumentação e injunção.</p>
+                <div class="tag-container">
+                    <span class="tag">Estrutura</span>
+                    <span class="tag tag-pink">Formalidade</span>
+                    <span class="tag">Comunicação</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Os 7 Fatores de Textualidade</h2>
+                <p>Para um texto funcionar perfeitamente, ele depende de sete elementos fundamentais:</p>
+                <p>
+                    <strong>1. Coesão:</strong> A ligação entre as palavras.<br>
+                    <strong>2. Coerência:</strong> O sentido lógico da mensagem.<br>
+                    <strong>3. Situacionalidade:</strong> A adequação ao contexto.<br>
+                    <strong>4. Informatividade:</strong> A medida certa de informações novas.<br>
+                    <strong>5. Intertextualidade:</strong> O diálogo com outros textos (citações).<br>
+                    <strong>6. Intencionalidade:</strong> O objetivo de quem escreve.<br>
+                    <strong>7. Aceitabilidade:</strong> A vontade do leitor em entender.
+                </p>
+                <div class="tag-container">
+                    <span class="tag tag-pink">Coesão</span>
+                    <span class="tag tag-pink">Coerência</span>
+                    <span class="tag tag-pink">Sentido</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Era Digital: Hipertexto e Multimodalismo</h2>
+                <p><strong>Hipertexto:</strong> É a leitura não linear. Em vez de ler do início ao fim, você pula por links ou notas de rodapé, montando seu próprio caminho.</p>
+                <p><strong>Multimodalismo:</strong> É a mistura de várias linguagens (texto, vídeo, som, cores) em uma mesma mensagem.</p>
+                <p><strong>Multiletramentos:</strong> É a nossa capacidade de ler e entender todas essas linguagens misturadas no mundo moderno.</p>
+                <div class="tag-container">
+                    <span class="tag">Internet</span>
+                    <span class="tag">Links</span>
+                    <span class="tag tag-pink">Mídias</span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Resumo interativo com base nos Fundamentos da Escrita na Universidade
+        </footer>
+    </div>
+
+    <div id="tab-completa1" class="tab-content">
+        <header class="header-border">
+            <div class="subtitle">📖 Gêneros Textuais, Tipologia e Fatores de Textualidade</div>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>Gêneros Textuais e Escrita Acadêmica</h2>
+                <p>No âmbito da vida universitária, as duas modalidades da língua mais utilizadas são a produção escrita e oral. Os estudantes, a todo momento, se deparam com a necessidade de apresentar seminários, redigir relatórios, redações, fazer provas etc. Como a escrita não é praticada na mesma proporção que a fala, é normal surgirem mais dificuldades ao redigir uma resenha do que realizar uma explanação oral sobre um tema qualquer. Por isso, a quantidade de manuais e dicas sobre escrita superam as instruções referentes às formas de comunicação oral. Essas dificuldades podem ser amenizadas se assimilarmos algumas particularidades de alguns gêneros textuais, sobretudo aqueles que circulam nos domínios discursivos universitários, ou seja, os que são mais recorrentes na esfera da produção acadêmica.</p>
+                <p>Todas as nossas práticas de escrita, sejam as mais simples, como uma mensagem de texto pelo telefone, ou as mais elaboradas, como um trabalho de conclusão de curso, são contornadas pela ideia de gênero textual. Embora muitas vezes não tenhamos noção disso, o simples fato de darmos um nome ao que vamos escrever, a partir de uma dada situação em que somos levados a isso, concretiza um determinado gênero. É como se não houvesse possibilidade de se comunicar algo sem que estruturássemos nossa comunicação em um determinado gênero. Vejamos como isso se dá, a partir do quadro a seguir:</p>
+                
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <th>Situação</th>
+                            <th>Gênero</th>
+                        </tr>
+                        <tr>
+                            <td>Um professor da área de exatas pede a você e aos seus colegas de turma que leiam o livro A geração superficial: o que a internet está fazendo com os nossos cérebros, de Nicholas Carr, e apresente o resultado dessa leitura em um texto que aborde sucintamente as principais ideias trabalhadas no livro, as conclusões a que o autor chegou, os dados da editora, quem é autor e se recomenda ou não a leitura do livro para os alunos das séries anteriores. Essa publicação será divulgada no site do curso. O que você escreveria?</td>
+                            <td>Observe que a situação comunicativa em que vocês se encontram indica que o gênero textual mais indicado seria uma resenha. Um resumo talvez atendesse parcialmente as exigências feitas.</td>
+                        </tr>
+                        <tr>
+                            <td>Ao serem publicadas as notas das provas finais de seu curso, você se deu conta de que o professor acabou esquecendo de lançar a nota de um trabalho que você e seus colegas de grupo realizaram. Apenas sua nota restou sem lançar. Então, para avisar ao professor do ocorrido, você não poderá esperar até a aula da próxima semana, pois o sistema de lançamento de notas fecha no mesmo dia em que vocês constataram o erro de lançamento. O que você escreveria?</td>
+                            <td>A situação social de comunicação na qual você se encontra indica que o gênero textual mais apropriado é um e-mail.</td>
+                        </tr>
+                        <tr>
+                            <td>Você marcou a ida a um show de rock no final da tarde com um amigo que há muito tempo você não encontra. O encontro é muito esperado por ambos, porque não se viram mais depois que terminaram o Ensino Médio. Ocorre que você se lembrou, na mesma tarde do encontro, que se comprometeu a redigir as considerações finais do trabalho de conclusão de curso do seu grupo e não terá mais tempo para realizar essa tarefa em outra data. O que você escreveria?</td>
+                            <td>O contexto no qual você se encontra indicará que sua mensagem ao colega poderá ser estruturada no gênero mensagem de texto, via WhatsApp, se quiser, dada a informalidade entre vocês e o conteúdo temático que será transmitido. Você também poderia ligar para o colega, avisando do imprevisto, nesse caso, o gênero textual escolhido seria ligação telefônica.</td>
+                        </tr>
+                    </table>
+                </div>
+                <p>Embora nosso quadro tenha priorizado gêneros textuais escritos, convém lembrá-lo de que o que temos chamado de gêneros textuais não se restringe a essa modalidade expressiva, ou seja, os gêneros também são perceptíveis em situações de comunicação oral. Nesse sentido, poderíamos citar alguns gêneros textuais orais como entrevista, debate, discurso, conversa informal, reunião, seminário, conferência etc. Passemos agora à relação existente entre os gêneros textuais e as situações sociais de usos da língua.</p>
+            </div>
+
+            <div class="card">
+                <h2>Gêneros Textuais e as Situações Sociais de usos da Língua</h2>
+                <p>Como os gêneros textuais estão intrinsicamente ligados às mais diversas situações sociais e reais de usos da língua (escrita ou falada), situações essas que nos levam a falar ou a escrever sobre algo, sempre com um propósito específico, não se pode estabelecer uma lista completa de gêneros textuais. Os gêneros são tão variados como são as situações comunicativas. Se entendermos que certo gênero funciona de maneira satisfatória em uma dada situação, nossa tendência é utilizá-lo. Dessa forma, a depender de nossas demandas do dia a dia, da nossa atuação profissional e mesmo de nossas escolhas pessoais, somos levados a escrever um(a):</p>
+                
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <td>Resenha</td>
+                            <td>Resumo acadêmico</td>
+                            <td>Carta comercial</td>
+                            <td>Carta aberta</td>
+                            <td>Carta pessoal</td>
+                        </tr>
+                        <tr>
+                            <td>Carta ao leitor</td>
+                            <td>Carta de reclamação</td>
+                            <td>Diário</td>
+                            <td>Prova</td>
+                            <td>Sinopse</td>
+                        </tr>
+                        <tr>
+                            <td>Notícia</td>
+                            <td>Reportagem</td>
+                            <td>Entrevista</td>
+                            <td>Artigo de opinião</td>
+                            <td>Artigo científico</td>
+                        </tr>
+                        <tr>
+                            <td>Requerimento</td>
+                            <td>Memorando</td>
+                            <td>Biografia</td>
+                            <td>Abaixo-assinado</td>
+                            <td>Contracapa de livro</td>
+                        </tr>
+                        <tr>
+                            <td>Orelha de livro</td>
+                            <td>Verbete</td>
+                            <td>Regra de jogo</td>
+                            <td>Poema</td>
+                            <td>Fábula</td>
+                        </tr>
+                        <tr>
+                            <td>Conto</td>
+                            <td>Crônica</td>
+                            <td>Romance</td>
+                            <td>Mensagem de texto</td>
+                            <td>Receita médica</td>
+                        </tr>
+                        <tr>
+                            <td>Receita culinária</td>
+                            <td>Bilhete</td>
+                            <td>Lista de compras</td>
+                            <td>Post de blog</td>
+                            <td>Legenda de foto</td>
+                        </tr>
+                        <tr>
+                            <td>Relatório</td>
+                            <td>Ata de reunião</td>
+                            <td>Dedicatória</td>
+                            <td>Fichamento</td>
+                            <td>Anotações de aula</td>
+                        </tr>
+                        <tr>
+                            <td>Convite</td>
+                            <td>Declaração de amor</td>
+                            <td>Veredicto</td>
+                            <td>Trabalho de conclusão de curso</td>
+                            <td>E-mail</td>
+                        </tr>
+                    </table>
+                </div>
+                <p style="text-align: center; font-size: 0.95em; color: #555; margin-top: 10px;">
+                    <em>FARACO, C. A.; VIEIRA F. E. Escrever na universidade 1: Fundamentos. São Paulo: Parábola, 2019, p. 74. (Adaptada).</em>
+                </p>
+
+                <p>Como se pode observar, trata-se de uma lista realmente grande que pode ser tranquilamente ampliada, pois cada esfera da atividade humana se vale de um amplo número de gêneros, os quais explicitam as condições específicas e também as finalidades de cada uma dessas esferas. Outro fator a ser explorado é a convenção composicional de que os gêneros demandam.</p>
+            </div>
+
+            <div class="card">
+                <h2>Gêneros Textuais e Convenção Composicional</h2>
+                <p>Cada um dos gêneros apresentados no capítulo anterior apresenta uma série de convenções composicionais. Trata-se da presença de certos padrões estruturais recorrentes na escrita desses gêneros. Não estamos falando de padrões enrijecidos, mas de presença relativamente estável de determinados padrões estruturais. Por exemplo: é muito provável que uma dissertação escolar apresente pelo menos três partes: uma introdução com o tema a ser tratado, o desenvolvimento do tema (onde serão apresentados argumentos que visam convencer) e a conclusão (onde se apresenta uma síntese e conclusão do tema abordado). Se tomarmos uma ata de reunião, certamente, perceberemos que os parágrafos são redigidos sem deixarem espaços, a fim de se evitarem acréscimos. Também notaremos que o tempo dos verbos é o pretérito perfeito do indicativo. Ex.: "Aos trinta dias do mês de abril do ano mil, novecentos e noventa e nove, às dezesseis horas, na sede da companhia, na Avenida Brasil, nº 904, nesta cidade de São Paulo - SP - reuniu-se... Já um poema, é a própria disposição gráfica das palavras em versos e em estrofes que regrem, ao menos na sua forma clássica, o padrão estrutural desse gênero. Dessa forma, podemos afirmar que todo gênero se organiza dentro de certa estrutura composicional, ainda que essa estrutura não seja rigorosamente fixa.</p>
+                <p>Como dito no início desta unidade, nossas dificuldades podem ser amenizadas se assimilarmos algumas particularidades de alguns gêneros textuais, sobretudo aqueles que circulam nos domínios discursivos universitários, ou seja, os que são mais recorrentes na esfera da produção acadêmica. О reconhecimento desses padrões estruturais e linguísticos pode fazer a diferença e pode fazer parte de sua aprendizagem de escrita. Quanto mais familiarizados estivermos com essas estruturas e reconhecermos os seus contextos de uso, melhor será nossa expressão escrita ou mesmo oral. Contudo, seria um equívoco reduzirmos o aprendizado da escrita de um gênero à assimilação de apenas um conjunto de padrões formais devidamente estruturados em modelos previamente concebidos. Acima disso, é preciso compreender quais são os objetivos que podemos atingir com a redação de um gênero específico. Nesse sentido, podemos afirmar que os gêneros são formas de inserção sociocultural. (FARACO, C. A.; VIEIRA F. E., 2019, p. 75). Vamos analisar esse aspecto no próximo capítulo.</p>
+            </div>
+
+            <div class="card">
+                <h2>Gêneros Textuais como formas de Inserção Sociocultural e Graus de Formalidade</h2>
+                <p>Um mesmo tema pode ser tratado por gêneros textuais diferentes, isso ocorre, porque cada gênero procura atingir uma demanda sociodiscursiva particular, ou seja, ele atende a uma função particular. No contexto da pandemia do Covid-19, por exemplo, o tema figurou nos mais diferentes gêneros: notícia de jornal, redação acadêmica, bilhetes, crônicas, relatórios, entrevistas etc. Cada um desses textos atende a funções sociocomunicativas próprias. Pode-se afirmar que é a escrita de um determinado gênero - e não de outro - que vai desempenhar a função requerida. A função da notícia de jornal era informar a população sobre a doença, a redação acadêmica, certamente, buscava tornar a reflexão sobre a doença parte da vida dos estudantes, já a crônica, que procura versar sobre assuntos atuais ao momento da redação, apresentaria o tema aos leitores a partir da perspectiva de um autor particular, uma entrevista poderia ter a função de apresentar atualidades sobre o tema a partir de uma autoridade no assunto. É justamente essa diversidade de funções sociocomunicativas diferentes e o fato de circularem em situações sociais também diferentes que fazem com que os gêneros acima apresentem forma composicionais bastante particulares.</p>
+                <p>Vamos agora falar um pouco sobre os gêneros textuais e os graus de formalidade. Não é difícil de se perceber, nas nossas práticas cotidianas de comunicação, que alguns gêneros requerem mais formalidade que outros. Na verdade, cada gênero costuma apresentar um registro (grau de formalidade) apropriado: o grau de formalidade de uma ata é muito maior do que o de um diário, por exemplo. É costumeira a divisão dos gêneros escritos em informais, semiformais, formais e ultraformais. Vejamos a figura a seguir, retirada do livro Escrever na universidade 1: Fundamentos, que faz parte da bibliografia básica desta disciplina:</p>
+                
+                <div class="flex-columns">
+                    <div class="column">
+                        <h3>Gêneros Informais</h3>
+                        <ul>
+                            <li>Carta pessoal</li>
+                            <li>Diário</li>
+                            <li>Crônica</li>
+                            <li>Mensagem de texto</li>
+                            <li>Bilhete</li>
+                            <li>Post de blog</li>
+                            <li>Dedicatória</li>
+                            <li>Declaração de amor</li>
+                        </ul>
+                    </div>
+                    <div class="column" style="background-color: var(--pastel-pink);">
+                        <h3>Gêneros Semiformais</h3>
+                        <ul>
+                            <li>Carta de leitor</li>
+                            <li>Sinopse</li>
+                            <li>Entrevista</li>
+                            <li>Artigo de opinião</li>
+                            <li>Biografia</li>
+                            <li>Contracapa de livro</li>
+                            <li>Orelha de livro</li>
+                            <li>Regra de jogo</li>
+                            <li>Poema</li>
+                            <li>Fábula</li>
+                            <li>Conto</li>
+                            <li>Romance</li>
+                            <li>Receita culinária</li>
+                            <li>Legenda de foto</li>
+                            <li>Anotações de aula</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Gêneros Formais</h3>
+                        <ul>
+                            <li>Resenha</li>
+                            <li>Resumo acadêmico</li>
+                            <li>Carta comercial</li>
+                            <li>Carta aberta</li>
+                            <li>Carta de reclamação</li>
+                            <li>Prova</li>
+                            <li>Notícia</li>
+                            <li>Reportagem</li>
+                            <li>Artigo científico</li>
+                            <li>Verbete</li>
+                            <li>Receita médica</li>
+                            <li>Relatório</li>
+                            <li>Fichamento</li>
+                            <li>Versículo bíblico</li>
+                        </ul>
+                    </div>
+                    <div class="column" style="background-color: var(--pastel-pink);">
+                        <h3>Gêneros Ultraformais</h3>
+                        <ul>
+                            <li>Requerimento</li>
+                            <li>Memorando</li>
+                            <li>Abaixo-assinado</li>
+                            <li>Ata de reunião</li>
+                            <li>Lei</li>
+                            <li>Veredicto</li>
+                        </ul>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; text-align: center;"><em>FARACO, C. A.; VIEIRA F. E. Escrever na universidade 1: Fundamentos. São Paulo: Parábola, 2019, p. 74. (Adaptada).</em></p>
+                <p>Como é possível perceber, no domínio acadêmico, a predominância é de gêneros formais como resenha, resumo, prova, artigo científico, relatório, fichamento entre outros. Outros gêneros também de extração formal que costumam muito figurar em ambientes acadêmicos são: monografia, dissertação, tese, projeto de pesquisa, ensaios, plano de curso etc. É importante salientar que conhecer e saber produzir essa diversidade de gêneros é de primordial importância para o desenvolvimento do seu letramento acadêmico, ou seja, sua inserção nas práticas de linguagem típicas do âmbito universitário.</p>
+            </div>
+
+            <div class="card">
+                <h2>Definindo Gênero Textual</h2>
+                <p>Para entendermos melhor a definição de gêneros textuais, vamos agora analisar rapidamente um gênero bastante solicitado aos alunos de graduação: a resenha de um ensaio, de um livro, de um filme, ou de outra obra que seja de interesse da disciplina. Escolhemos um trecho da resenha acadêmica do livro As Políticas linguísticas, de J. Calvet:</p>
+                <blockquote>
+                    "Como um livro introdutório, o livro é altamente recomendável. Os capítulos são redigidos numa linguagem acessível aos iniciantes. O autor ilustra cada caso com ajuda de exemplos concretos colhidos de países ao redor do mundo. Encontram-se discutidos casos como os da China, Mali, Turquia, Noruega, Tanzânia, Indonésia, Suíça, Marrocos, Tunísia, Argélia, entre outros. Salta aos olhos a ausência de uma discussão detalhada da Índia, um verdadeiro caldeirão de multilinguismo, com 1.652 línguas identificadas, além de 527 ainda não classificadas (Mallikarjun, 2004), das quais 22 são hoje reconhecidas pela constituição daquele país, graças à mobilização política dos seus respectivos falantes. Também chama a atenção a ausência de qualquer menção à situação linguística nos países como Estados Unidos e Grã-Bretanha, o que pode dar a impressão errônea de que a política linguística é assunto de interesse principalmente para os países do terceiro mundo e alguns outros países (que seriam apenas exceções que comprovariam a regra!). Mas nada do que apontei nos parágrafos anteriores como sendo questões pontuais que deixaram a desejar no tratamento que Calvet dá ao tópico subtrai o mérito do seu livro, publicado originalmente em francês em 1996 e traduzido por Isabel de Oliveira Duarte, Jonas Tenfen e Marcos Bagno, com revisão de Telma Pereira. O livro vem ao mercado brasileiro em um momento muito oportuno, marcado por aquilo que Oliveira (2007) chama de "a virada político-linguística" atualmente em curso e contribui significativamente para a "utilidade ou relevância social dos estudos linguísticos"." (RAJAGOPALAN apud FARAÇO, C. A.; VIEIRA, F. C. p. 106-107).
+                </blockquote>
+                <p>A leitura do trecho da resenha nos permite afirmar que, no âmbito do conceito de gênero textual, trata-se de um texto que nasce a partir de uma necessidade empírica de comunicação, que costuma circular no domínio discursivo jornalístico ou acadêmico, em que o grau de formalidade é o formal e a função sociocomunicativa é informar o leitor sobre uma determinada obra. Após estudar tudo que foi contemplado no âmbito desta unidade, estamos conformáveis em apresentar uma definição ampla e detalhada do que tem sido discutido na produção acadêmica contemporânea sobre o que é um gênero textual. Estamos seguros de que você, após assimilar os conteúdos ensinados até este ponto na nossa segunda unidade, seja capaz de decodificar plenamente o conceito apresentado de gênero textuais sobre o qual falaremos a seguir. Para tanto, recorremos ao acadêmico Luiz Antônio Marcuschi que, além de ser um dos maiores especialistas no assunto, neste trecho é bastante didático:</p>
+                <blockquote>
+                    "Gênero textual se refere aos textos materializados em situações comunicativas recorrentes. Os gêneros textuais são os textos que encontramos em nossa vida diária e que apresentam padrões sociocomunicativos característicos definidos por composições funcionais, objetivos enunciativos e estilos concretamente realizados na integração de forças históricas, sociais, institucionais e técnicas. [...] os gêneros são entidades empíricas em situações comunicativas e se expressam em designações diversas, constituindo em princípio listagens abertas. Alguns exemplos de gêneros textuais seriam: telefonema, sermão, carta comercial, carta pessoal, romance, bilhete, reportagem, aula expositiva, reunião de condomínio, notícia jornalística, horóscopo, receita culinária, bula de remédio, lista de compras [...]. Como tal, os gêneros são formas textuais escritas ou orais bastante estáveis, histórica e socialmente situadas." (MARCUSCHI, L. A., 2008, p. 155).
+                </blockquote>
+                <p>Isso posto, passemos agora ao estudo dos tipos textuais.</p>
+            </div>
+
+            <div class="card">
+                <h2>Tipos Textuais e Gêneros Textuais: Formas Constitutivas do Funcionamento da Língua</h2>
+                <p>Como vimos no capítulo anterior, um gênero textual é uma forma textual escrita ou oral bastante estável, histórica e socialmente situada. A noção de tipo textual tem outro enfoque e tende a ser mais estática. Em linhas gerais, podemos afirmar que a diferença principal entre tipo textual e gênero textual está na função e na estrutura de cada um deles. Os chamados tipos textuais referem-se a estruturas e objetivos textuais gerais, como narrar, descrever, expor ou argumentar. Já os gêneros textuais, por outro lado, como vimos nos capítulos precedentes, são formas específicas de comunicação que surgem em contextos sociais e culturais, como um conto, uma receita culinária ou uma resenha. Também aqui recorremos a Marcuschi que também propõe uma definição bastante precisa da noção de tipo textual. Escreve ele:</p>
+                <blockquote>
+                    "Tipo textual designa uma espécie de construção teórica (em geral uma sequência subjacente aos textos) definida pela natureza linguística de sua composição (aspectos lexicais, sintáticos, tempos verbais, relações lógicas, estilo). O tipo caracteriza-se muito mais como sequencias linguísticas (sequências retóricas) do que como textos materializados; a rigor, são modos textuais. Em geral os tipos textuais abrangem cerca de meia dúzia de categorias conhecidas como narração, exposição, injunção, descrição e argumentação. O conjunto de categorias para designar tipos textuais é limitado e sem tendências a aumentar. Quando predomina um modo num dado texto concreto, dizem que esse é um texto argumentativo ou narrativo ou expositivo ou descritivo ou injuntivo." (MARCUSCHI, L. A., 2008, p. 154 e 155).
+                </blockquote>
+                <p>Enquanto estudantes da educação básica, nos é solicitado a todo momento que dissertemos sobre um determinado tema, que narremos uma história, que façamos a descrição de algo etc. Antes de redigir uma dissertação, por exemplo, já sabemos que esse tipo de texto está dividido em introdução, desenvolvimento e conclusão, que devemos defender um ponto de vista, que precisamos reunir argumentos para convencer etc. A narrativa é reservada a relatar algo, envolve tempo, espaço, personagem, foco narrativo etc. Um relatório de visita técnica, por exemplo, se vale muito desse tipo textual. Já um texto injuntivo visa dar instruções ou recomendações sobre como realizar uma determinada ação. Um manual de montagem de máquinas recorre à injunção. Sobre descrição bastaria informar que se trata de tipo textual que detalha pessoas, objetos, lugares, situações etc. Um texto expositivo tem como objetivo central informar e esclarecer o leitor sobre um determinado assunto, apresentando informações e dados de forma clara e objetiva. Não visa convencer o leitor sobre um ponto de vista, como ocorre com o texto argumentativo. Expõe ideias e pontos de vista de forma neutra e factual. Todos esses aspectos, a priori, ou seja, que antecedem o ato da escrita, por serem intrínsecos aos textos e não terem existência real fora dos gêneros, são marcas importantes dos tipos textuais.</p>
+                <p>Embora com enfoques distintos, não devemos imaginar a distinção entre gêneros e tipos textuais como uma dicotomia, ou seja, como duas entidades rigorosamente apartadas das práticas comunicativas humanas. A melhor forma de comprovar isso é por meio de exemplos. Então, vejamos a seguinte carta pessoal fictícia:</p>
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <th>Gênero textual - carta pessoal</th>
+                            <th>Tipo textual</th>
+                        </tr>
+                        <tr><td>L1. São Paulo, 10 de maio de 2025</td><td>Descritiva</td></tr>
+                        <tr><td>L2. Querido Thiago</td><td>Injuntiva</td></tr>
+                        <tr><td>L3. Saí de Rio Claro ontem bem cedo.</td><td>Narrativa</td></tr>
+                        <tr><td>L4. A viagem até Ribeirão Preto foi fantástica!</td><td>Expositiva</td></tr>
+                        <tr><td>L5. A natureza é de tirar o fôlego!</td><td>Descritiva</td></tr>
+                        <tr><td>L6. Faz um calor tremendo, mas o céu claro convida a gente a sair.</td><td>Narrativa</td></tr>
+                        <tr><td>L7. O encontro se inicia hoje às 10h00 e dura dois dias.</td><td>Narrativa</td></tr>
+                        <tr><td>L8. Eu acredito que eu fique aqui mais alguns dias para</td><td>Narrativa</td></tr>
+                        <tr><td>L9. conhecer melhor a região. E você, está bem?</td><td>Injuntiva</td></tr>
+                        <tr><td>L10. Escrevo pra saber de você.</td><td>Injuntiva</td></tr>
+                        <tr><td>L11. Beijo grande.</td><td></td></tr>
+                        <tr><td>L12. Sua irmã.</td><td></td></tr>
+                    </table>
+                </div>
+                <p>Como é possível observar, é notável a variedade de sequências tipológicas [de tipos textuais] nessa carta pessoal, em que predominam narração e a injunção, algo bastante comum para esse gênero. Com isso, podemos concluir que as sequências tipológicas (os tipos textuais) estão subjacentes à organização interna do gênero. Em outras palavras, os tipos textuais são recorrentes dentro dos gêneros textuais. Tornamos a reafirmar que as expressões "tipo textual" e "gênero textual" não se opõem, mas se complementam e se integram, pois são formas constitutivas do funcionamento da língua em situações comunicativas da vida cotidiana.</p>
+                <p>Com isso encerramos nossos estudos sobre tipologia textual e gêneros textuais. Após esse longo percurso, esperamos que você seja capaz de identificar características específicas e gerais dessas duas formas constitutivas do funcionamento da língua. Também esperamos que você esteja pronto para se valer desse conhecimento assimilado e utilizá-lo em suas práticas comunicativas, seja em âmbito acadêmico, seja na vida prática cotidiana. Nosso próximo capítulo vai focar a noção de textualização. Sigamos?</p>
+            </div>
+
+            <div class="card">
+                <h2>Fatores de Textualidade: Coesão e Coerência</h2>
+                <p>Antes de avançarmos no tópico deste capítulo, é importante compreender o que se entende por textualidade ou textualização em sentido amplo. A princípio, poderíamos dizer que textualizar está relacionado com o processo de codificação de uma ideia, ou seja, consiste em transformar pensamento em texto. Mas não é apenas isso, o processo de textualidade também compreende um conjunto de características e fatores que são responsáveis por garantir que algo seja percebido como texto. O conhecimento e o domínio desses fatores fornecem os parâmetros necessários para realizar uma produção textual de boa qualidade. Normalmente costuma-se associar o processo de textualidade a sete fatores principais: coesão, coerência, intencionalidade, aceitabilidade, situacionalidade, informatividade e intertextualidade. Dois deles estão "centrados no texto" (coesão e coerência); os demais, no "usuário". (Kock, 2024, p. 45).</p>
+                <p>A coesão é a forma como partes do texto se interligam, se interconectam. Normalmente, são palavras ou expressões que usamos para fazer referências a algo, para substituir termos, para ocultar expressões, para dar sequência ao texto. Dada a sua natureza de ligação, algumas classes gramaticais têm papel importante nesse âmbito: conjunções (responsáveis por ligar sentenças, ideias], preposições (ligam palavras isoladas), pronomes (responsáveis por substituir), advérbios (também substituem, mas estão ligados mais a aspectos circunstanciais das ações) etc. Como o tópico da coesão e da coerência serão abordados de forma mais aprofundada na próxima unidade, forneceremos aqui apenas alguns exemplos à guisa de ilustração.</p>
+                <ul>
+                    <li>Ex1.: <b>Ana</b> e <b>Paula</b> têm o mesmo problema: <b><i>elas</i></b> são generosas demais.</li>
+                    <li>Ex2.: Thiago fala inglês fluentemente. <b><i>Mesmo assim</i></b> está desempregado há um ano e meio.</li>
+                </ul>
+                <p>No primeiro exemplo, o pronome ela foi responsável por substituir os nomes próprios femininos Ana e Paula. Trata-se de um exemplo de coesão por substituição. Essas pequenas conexões que os termos do texto vão realizando entre si são formas de garantir a coesão. No segundo exemplo, a coesão não reside na substituição de termos, mas na conexão lógica entre suas partes. A locução conjuntiva "mesmo assim" garantiu a coesão, pois sabemos que é mais provável que uma pessoa que saiba inglês se empregue do que uma que não sabe. Há um princípio lógico operando aqui.</p>
+                <p>O segundo fator de textualidade é a coerência. Quando se fala em coerência, fala-se em sentido, em compreensão, em sequência lógica. Há quem afirme que se um texto possibilita interpretação, então ele é coerente. A coerência está no âmbito do entendimento, no campo das ideias, ao passo que a coesão está no campo da expressão. A coesão é percebida no texto, já a coerência está na cabeça do leitor.</p>
+                <ul>
+                    <li>Ex3.: Thiago fala inglês fluentemente. <b><i>Por isso</i></b> está desempregado há um ano e meio.</li>
+                </ul>
+                <p>Observe que nossa experiência de mundo não nos permite compreender bem que o fato de uma pessoa que sabe falar inglês seja a razão de seu desemprego. A sentença carece de lógica, ao menos no nosso contexto.</p>
+            </div>
+
+            <div class="card">
+                <h2>Fatores de Textualidade: Situacionalidade e Informatividade</h2>
+                <p>Por situacionalidade compreendem-se todos aqueles elementos que apontam para o contexto em que um dado texto foi redigido (fatores culturais, históricos, sociais etc.), ou seja, o texto espelha marcas da situação em que ele foi produzido. No capítulo 6 desta unidade, analisamos uma carta pessoal em que podemos encontrar algumas marcas de situacionalidade. Observe que o texto começa assim: "São Paulo, 10 de maio de 2025", temos aqui marcas do contexto em que essa carta foi redigida, ela nos localiza no tempo e no espaço: "10 de maio de 2025" e "São Paulo". O grau de formalidade também é uma marca de situacionalidade: as duas pessoas que estão se correspondendo são irmãos, o texto aponta isso por meio do registro informal da linguagem. Fala-se também de uma situacionalidade do texto para a situação de produção, ou seja, o texto aponta para algo que está fora dele. E isso deve ser compreendido como certas marcas que o texto traz que podem ser utilizadas para se compreender o contexto. Segundo Ingedore Villaça Koch:</p>
+                <blockquote>
+                    "(...) é preciso lembrar que o texto tem reflexos importantes sobre a situação, visto que o mundo textual não é jamais idêntico ao mundo real. Ao construir um texto, o produtor reconstrói o mundo de acordo com suas experiências, seus objetivos, propósitos, convicções, crenças, isto é, seu modo de ver o mundo. O interlocutor, por sua vez, interpreta o texto de conformidade com seus propósitos, convicções, perspectivas. Há sempre uma mediação entre o mundo real e o mundo construído pelo texto." (КОСН, 2015, p. 50)
+                </blockquote>
+                <p>Na Unidade 1, tivemos oportunidade de tratar da informatividade. Certamente, você se lembra de que podemos classificar um texto a partir de graus de informatividade: baixo, médio e alto. Um texto com grau baixo de informatividade é aquele que apresenta basicamente informações que já sabemos, não adiciona nada de novo. O oposto disso é aquele texto que opera somente com informações novas ao leitor, seu grau de informatividade é elevado. Nem um, nem outro são indicados, pois o primeiro nada exige do leitor, já o segundo exige demais. O ideal é sempre saber dosar. Se quisermos ser bem precisos, poderíamos dizer que o ideal mesmo seria um texto que distribui sua informatividade entre os graus médio e o elevado.</p>
+            </div>
+
+            <div class="card">
+                <h2>Fatores de Textualidade: Intertextualidade, Intencionalidade e Aceitabilidade</h2>
+                <p>Intertextualidade é o diálogo que um texto mantém com outros textos, sua forma mais convencional é a citação. Esse é um conceito que nasceu no âmbito da literatura, mas foi rapidamente expandido para outros domínios da comunicação. Foi Mikhail Bakhtin, tratado na Unidade 1, o primeiro estudioso a teorizar detidamente sobre o diálogo que um texto mantém com seus precedentes. Fiel à sua tese do princípio dialógico da linguagem, Bakhtin afirma haver uma "conversa" entre textos, enfatiza que o sentido é sempre relacional, construído no encontro e na interação entre diferentes "vozes", posições e contextos. Seu objeto de estudo foi particularmente a literatura de Fiódor Dostoievski, que, segundo ele, deveria ser lida numa chave interpretativa que buscasse evidenciar a multiplicidade de vozes: na fala dos personagens há a concorrência de diversos outros discursos, vozes, diálogos. Depois disso, o dialogismo bakhtiniano foi ampliado no âmbito da obra da teórica búlgara Júlia Kristeva, passando a se chamar "intertextualidade", aí compreendida como as diversas formas por meio das quais um texto literário apresenta marcas de diálogo com outros do passado (citação, referências, menções, paráfrase, epígrafe, paródias etc.).</p>
+                <p>Vejamos um exemplo para deixar mais claro: No âmbito do modernismo brasileiro, o poeta Oswald de Andrade escreveu no seu Manifesto antropofágico: "Tupi or not Tupi, that is the question". Ao lermos a citação, automaticamente nos vem à mente o conhecido trecho de William Shakespeare: "To be, or not to be". Estamos diante de uma forma de intertextualidade, aqui materializada por meio de uma paródia. A intertextualidade, quando não explicitada, requer do leitor certo repertório, pois do contrário este poderá não ser capaz de assimilar no texto lido as marcas de outros textos do passado e não fruir o texto plenamente.</p>
+                <p>No âmbito acadêmico, a intertextualidade ocorre com muita frequência, sobretudo em monografias, dissertações, resenhas, trabalhos de conclusão de curso etc. Uma vez que o conhecimento científico se dá por meio de acúmulos, ou seja, recuperando o que foi construído antes de nós, a citação - forma mais comum de intertextualidade - é um fenômeno mais que necessário. Em última análise, um trabalho acadêmico sem citação aponta para duas direções, ambas problemáticas: ou o estudante não consultou fonte alguma (o que é ruim), ou consultou, mas não deu o crédito, não citou (pior ainda)!</p>
+                <p>A intencionalidade está relacionada com aquele que produz o texto, escrito ou falado. Diz respeito às diferentes maneiras como as pessoas utilizam textos para perseguir e realizar suas intenções comunicativas. Isso nos lembra um pouco o conceito de funções da linguagem trabalhado na Unidade 1. Citemos mais uma vez Ingedore Villaça Koch:</p>
+                <blockquote>
+                    "A intencionalidade refere-se aos diversos modos como os sujeitos usam textos para perseguir e realizar suas intenções comunicativas, mobilizando, para tanto, os recursos adequados à concretização dos objetivos visados; em sentido restrito, refere-se à intenção do locutor de produzir uma manifestação linguística coesa e coerente, ainda que essa intenção nem sempre se realize integralmente. (...) (KOCH, 2015, p. 51)"
+                </blockquote>
+                <p>A intencionalidade está para o autor, assim como a aceitabilidade está para o leitor. De nada adianta produzirmos um texto ou mesmo uma aula, se da parte do leitor/aluno não houver cooperação para que o processo comunicativo de fato ocorra. Umberto Eco afirmava que "todo texto é uma máquina preguiçosa pedindo ao leitor que faça uma parte do seu trabalho". Nesse jogo de aceitação comunicativa, o autor entra com as palavras e o leitor com o sentido.</p>
+                <blockquote>
+                    "Em sentido restrito, [aceitabilidade] refere-se à atitude dos interlocutores de aceitarem a manifestação linguística do parceiro como um texto coeso e coerente, que tenha para eles alguma relevância. Deste modo, mesmo que o texto contenha incoerências locais ou pareça a princípio incoerente, o leitor/ouvinte fará o possível para atribuir-lhe um sentido." (KOCH, 2015, p. 51).
+                </blockquote>
+                <p>No mundo do trabalho, muitas vezes, nosso leitor é também nosso cliente, é ele que vai ler nossos textos e se comunicar conosco; logo, a aceitabilidade comunicativa virá sobretudo dele. Portanto, a produção de textos corretos e eficazes se torna um determinante nessa relação. As consequências que advêm de textos mal escritos são várias, além da possível não aceitabilidade do interlocutor, pode gerar desmotivação para a leitura, falta de credibilidade, conflitos internos constantes, retrabalho, ineficiência para os negócios etc. Melhor pensar nisso!</p>
+            </div>
+
+            <div class="card">
+                <h2>Hipertexto: Veredas de Caminhos que se Bifurcam</h2>
+                <p>Com o advento de tecnologias relacionadas à computação, fala-se muito em hipertexto. Se lembrarmos que o prefixo da palavra é "hiper-", que significa grande, amplo, chegamos a uma primeira conclusão: já podemos mentalizar que hipertexto é um texto que de tão imenso pode não ter fim. Mas, vale lembrar que a noção de hipertexto antecede um pouco o advento da tecnologia computacional.</p>
+                <p>Vamos pensar, inicialmente, em textos acadêmicos que certamente farão parte de sua vida na universidade, como trabalho de conclusão de curso, monografias, dissertações de mestrado, teses de doutorado, artigos científicos etc. Esses gêneros textuais estão repletos de referências, anotações, notas de rodapé ou de final de capítulo. Temos aqui exemplos de hipertexto, as chamadas para as notas ou para as referências feitas no corpo do trabalho funcionam como se fossem os <b>links</b> com os quais normalmente nos deparamos quando fazemos a leitura de textos na Internet. Sirvam de exemplos os textos da <b>Wikipédia</b>, extremamente carregados de hiperlinks que vão nos direcionando para lugares bastante diferentes daqueles onde iniciamos a leitura. O leitor de uma tese, por exemplo, pode escolher ler todo o documento continuamente, sem interrupções, e só depois disso, ler as notas de rodapé e as referências. Também poderá consultar somente aquelas que lhe interessem ou mesmo não ler nenhuma delas. O hipertexto dá ao leitor certa liberdade em traçar seu percurso, as experiências de leitura de um hipertexto nunca serão as mesmas para todos os leitores, pois as escolhas de quais caminhos seguir são sempre individuais, logo, os resultados também serão diferentes. Conforme Koch (2015, p. 76), entre as principais características que têm sido apresentadas para o hipertexto estão as seguintes:</p>
+                <ul>
+                    <li><b>Não Linearidade</b> (geralmente considerada a característica central);</li>
+                    <li><b>Volatilidade</b>, devida à própria natureza (virtual) do suporte;</li>
+                    <li><b>Espacialidade Topográfica</b>, por se tratar de um espaço de escritura/leitura sem limites definidos, não hierárquico, nem tópico;</li>
+                    <li><b>Fragmentariedade</b>, visto que não possui um centro regulador imanente;</li>
+                    <li><b>Multissemiose</b>, por viabilizar a absorção de diferentes aportes sígnicos e sensoriais numa mesma superfície de leitura (palavras, ícones, efeitos sonoros, diagramas, tabelas tridimensionais);</li>
+                    <li><b>Interatividade</b>, devido à relação contínua do leitor com múltiplos autores praticamente em superposição em tempo real;</li>
+                    <li><b>Iteratividade</b>, em decorrência de sua natureza intrinsecamente polifônica e intertextual;</li>
+                    <li><b>Descentração</b>, em virtude de um deslocamento indefinido de tópicos, embora não se trate, é claro, de um agregado aleatório de fragmentos textuais.</li>
+                </ul>
+                <p>O hipertexto é atualmente um suporte linguístico-semiótico intensamente utilizado para criar interações virtuais. A aceitabilidade, que é um fator de textualidade importante, poderá aumentar consideravelmente se aquele que escreve conseguir se valer do hipertexto para trazer o leitor para dentro do texto. A hipertextualização pode ser um dispositivo que funcione para garantir a imersão do leitor no seu texto. A leitura em tempos de hipertextos e hiperlinks nunca mais será a mesma que aquela da palavra na página impressa.</p>
+            </div>
+
+            <div class="card">
+                <h2>Multimodalismo: Como Sobreviver à Batalha Informacional</h2>
+                <p>No mundo contemporâneo, vivemos numa verdadeira batalha semiótica. Mas o que seria isso? Podemos definir batalha semiótica como um estado atual em que os meios de comunicação competem entre si para agarrar nossa atenção e fazer com que executemos determinadas ações, quase todos tentando nos convencer, direta ou indiretamente, a consumir algo. São imagens, sons, cores, palavras, gostos, cheiros, movimentos, tudo operando e guerrilhando entre si de maneira a capturar nossa atenção e cumprir com seus propósitos iniciais: convencer-nos a executar alguma ação (Se você se lembrou da função apelativa da linguagem, estudada na Unidade 1, está certíssimo). Se, eventualmente, perambularmos por sites de compras, por exemplo, e deixarmos ali um descuidado like ou mesmo um click-de-mouse, eis uma ação perigosa que pode nos render uma enxurrada de ofertas, algumas bem-direcionadas, outras nem tanto. Isso tudo potencializado pela ação de algoritmos que nos escaneiam e mapeiam nosso universo de interesses e assim nos direcionam determinados produtos.</p>
+                <p>Imersos que estamos nesse bombardeiro informacional, não nos resta alternativa a não ser nos tornarmos sujeitos capazes de compreender o funcionamento do multimodalismo que vigora no âmbito dessa imensa semiosfera em que nos vemos inseridos. O termo multimodalismo se refere a um tipo de comunicação que se vale de diferentes modos de expressão. Esse tipo de comunicação pode conjugar texto escrito, sons, imagens, vídeos, gestos e movimentos, para transmitir de maneira mais efetiva uma mensagem. Em vez de se restringir apenas ao texto escrito, o texto multimodal integra vários recursos para criar significados mais ricos e complexos. Cognitivamente falando, a hibridização de linguagens que ocorre em textos multimodais, se bem-trabalhada, possibilita a transmissão de conteúdos de forma mais eficaz e envolvente. Como no hipertexto, o multimodalismo também concorre para uma experiência mais imersiva por parte do receptor, o que contribui para assimilação de conteúdos que se quer passar. Não é de se estranhar que nos livros didáticos de hoje o diálogo entre a imagem e a palavra na página, aliado a habilidosos projetos de design gráfico, se tornou quase uma obrigação. Em suma: trata-se de uma forma poderosa de comunicação em franco desenvolvimento; logo, uma ferramenta poderosa que pode ajudar você a transmitir de maneira efetiva e eficaz suas ideias.</p>
+            </div>
+
+            <div class="card">
+                <h2>Multiletramentos</h2>
+                <p>No capítulo anterior, falamos do multimodalismo, agora, é necessário abordar a questão do multiletramento. As transformações que se sucederam nas formas de comunicação, sobretudo, com surgimento de técnicas desenvolvidas no universo da computação, criaram a necessidade de se pensar os multiletramentos. O termo "multiletramentos" surge no fim dos anos de 1990, a partir das reflexões de pesquisadores dos Estados Unidos, Grã-Bretanha e Austrália, reunidos na cidade norte-americana de Nova Londres, daí ficarem conhecidos como Grupo de Nova Londres. Para esses estudiosos, os multiletramentos deveriam se preocupar com prerrogativas sobre o ensino da língua, letramento e sobre a importância do mundo das comunicações nos espaços escolares. Nesse sentido, duas temáticas contribuíram para o surgimento desse termo: o primeiro, já mencionado anteriormente, diz respeito à multiplicidade de canais e meios de comunicação; a segunda concerne à crescente relevância da diversidade cultural e linguística.</p>
+                <p>Enquanto abordagem pedagógica, o multiletramento defende a necessidade da utilização de diferentes linguagens e formas de comunicação de maneira a tornar a construção do conhecimento algo mais fácil e eficaz, além de ser mais inclusiva. Conforme Karlos-Gomes e Silva (2022, p. 1):</p>
+                <blockquote>
+                    "A Pedagogia dos Multiletramentos propõe a valorização e a incorporação de gêneros textuais multimodais nas práticas pedagógicas escolares, defendendo a necessidade de adequação da escola à sociedade moderna e globalizada, o que sugere atenção especial à formação continuada dos professores, com a necessidade de estes atuarem em sintonia com essa perspectiva."
+                </blockquote>
+                <p>Diferentemente do que ocorria no passado, em que letramento era sinônimo de alfabetização, ou seja, de saber reconhecer as formas gráficas, os sons e os sentidos das palavras, o conceito de multiletramento leva outros tantos fatores em consideração. Ser multiletrado significa ser capaz de compreender e saber utilizar os sentidos das formas, das disposições gráficas, dos sons, das cores, dos movimentos etc. A pergunta que fica é: como compreendemos essas linguagens todas, sendo que, muitas vezes, não fomos introduzidos a essas formas de comunicação? Uma resposta possível a essa questão está relacionada à nossa exposição a esses meios desde muito cedo, ou seja, eles normalmente fazem parte de nosso convívio diário. Assimilamos conhecimentos sem muitas vezes nos darmos conta disso. Passamos parte de nossos dias nas redes virtuais, seja trabalhando, estudando, ou mesmo nos distraindo, e não há melhor espaço para se perceber a interação das múltiplas linguagens do que na Internet. É aí também que podemos assimilar saberes e técnicas que contribuem para o nosso multiletramento.</p>
+            </div>
+
+            <div class="card">
+                <h2>Síntese</h2>
+                <p>Essa unidade foi dedicada aos estudos dos gêneros e dos tipos textuais. Iniciamos defendendo que a vida acadêmica requer nossa habilidade de saber nos expressar corretamente, seja na modalidade escrita ou oral. Como praticamos mais a fala do que a escrita, essa última requer de nós mais dedicação e estudos. Foi nesse contexto que estudamos algumas particularidades dos chamados gêneros textuais, particularmente aqueles que circulam na academia. Também tivemos oportunidade de explorar alguns tipos textuais. Em síntese, nessa primeira parte trabalhamos de modo a fazer com que você seja capa de aprender a identificar características específicas e gerais dos gêneros e tipologias textuais.</p>
+                <p>A segunda parte foi dedicada a fatores que concorrem para a produção textual. Nesse âmbito, abordamos as noções de coesão, coerência, situacionalidade, informatividade, intertextualidade, intencionalidade e aceitabilidade. A coesão é um dos fatores determinantes para o funcionamento do texto, pois ela garante a conexão entre as partes do texto. Pode ser <b>Referencial, Recorrencial</b> e <b>Sequencial</b>. Por coerência compreende-se a logicidade do texto. Um texto é coerente quando é possível interpretá-lo. Se a coesão está no texto, a coerência está na cabeça do leitor.</p>
+                <p>Situacionalidade implica reconhecer os elementos contextuais que entram no texto. Sem que tenhamos muita consciência disso, quando escrevemos algo, diversas marcas entram juntas no nosso texto. O simples fato de escolher uma palavra e não outra já tem em si uma marca de situacionalidade. Noções de tempo, espaço, esfera social, entre outras também coabitam nossos textos.</p>
+                <p>Informatividade diz respeito ao grau de informação que o texto apresenta: pode ser fraco, médio e alto. Saber dosar é aqui o melhor conselho.</p>
+                <p>Já a intertextualidade é o diálogo que um texto mantém com outros, sua forma mais evidente é a citação. Nasceu no âmbito dos estudos literários russos com Mikahil Bakhtin, foi retrabalhado na França por Júlia Kristeva, onde ganhou o nome de "intertextualidade" e hoje é utilizado no mundo inteiro.</p>
+                <p>Intencionalidade e aceitabilidade são também dois fatores de textualidade: o primeiro diz respeito às intenções, aos propósitos daquele que escreve. O escritor poder modular seu texto de modo a direcionar-se a esse ou aquele propósito comunicativo. Já o segundo diz respeito à disposição do leitor para fruir o texto, considerado por Umberto Eco como uma máquina preguiçosa que pede para que façamos parte de seu trabalho.</p>
+                <p>Também falamos da noção de hipertexto, ilustrada com trabalhos do universo acadêmico que costumam estar repletos de notas de rodapé e referências. Mas, o melhor ambiente para se perceber a amplitude do hipertexto é mesmo na Internet, onde a ligação por meio de hiperlinks se torna mais convencional. Basta citar o que ocorre em uma entrada de algum termo da Wikipedia.</p>
+                <p>Multimodalismo e multiletramento caminham juntos. O primeiro diz respeito à hibridização de linguagens sobretudo atualmente em que os avanços da informática e da programação computacional se apresentam como ferramentas extremamente úteis para a promoção dessas misturas semióticas. Já o segundo toca na nossa necessidade de nos tornar verdadeiros "poliglotas" de linguagens, de modo a compreender e a produzir textos multimodais.</p>
+                <p>Assim concluímos nossa segunda unidade. Convido a você a seguir comigo para a nossa terceira unidade. Até lá!</p>
+            </div>
+        </div>
+
+        <footer class="footer-border">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h3>REFERÊNCIAS</h3>
+            </div>
+            <div>
+                <span class="reference-item">FARACO, C. A.; VIEIRA, F. E. Escrever na universidade: fundamentos. São Paulo: Parábola Editorial, 2019. v. 1.</span>
+                <span class="reference-item">FARACO, C. A.; VIEIRA, F. E. Escrever na universidade: texto e discurso. 1ª ed. São Paulo: Parábola editorial, 2019. v. 2.</span>
+                <span class="reference-item">KOCH, I. G. V. Desvendando os segredos do texto. São Paulo: Cortez, 2015.</span>
+                <span class="reference-item">KOCH, I. G. V.; ELIAS, V. M. Ler e escrever: estratégias de produção textual. São Paulo: Contexto, 2011.</span>
+                <span class="reference-item">MARCUSCHI, L. A. Produção textual, análise de gêneros e compreensão. São Paulo: Parábola, 2008.</span>
+            </div>
+        </footer>
+    </div>
+
+    <div id="tab-completa2" class="tab-content">
+        <header class="header-border">
+            <div class="subtitle">📖 Gêneros Textuais, Tipologia e Fatores de Textualidade</div>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>Gêneros Textuais e Escrita Acadêmica</h2>
+                <p>No âmbito da vida universitária, as duas modalidades da língua mais utilizadas são a produção escrita e oral. Os estudantes, a todo momento, se deparam com a necessidade de apresentar seminários, redigir relatórios, redações, fazer provas etc. Como a escrita não é praticada na mesma proporção que a fala, é normal surgirem mais dificuldades ao redigir uma resenha do que realizar uma explanação oral sobre um tema qualquer. Por isso, a quantidade de manuais e dicas sobre escrita superam as instruções referentes às formas de comunicação oral.</p>
+                <p>Essas dificuldades podem ser amenizadas se assimilarmos algumas particularidades de alguns gêneros textuais, sobretudo aqueles que circulam nos domínios discursivos universitários, ou seja, os que são mais recorrentes na esfera da produção acadêmica. Todas as nossas práticas de escrita, sejam as mais simples, como uma mensagem de texto pelo telefone, ou as mais elaboradas, como um trabalho de conclusão de curso, são contornadas pela ideia de gênero textual.</p>
+                <p>Embora muitas vezes não tenhamos noção disso, o simples fato de darmos um nome ao que vamos escrever, a partir de uma dada situação em que somos levados a isso, concretiza um determinado gênero. É como se não houvesse possibilidade de se comunicar algo sem que estruturássemos nossa comunicação em um determinado gênero. Vejamos como isso se dá, a partir do quadro a seguir:</p>
+                
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <th>Situação</th>
+                            <th>Gênero</th>
+                        </tr>
+                        <tr>
+                            <td>Um professor da área de exatas pede a você e aos seus colegas de turma que leiam o livro "A geração superficial: o que a internet está fazendo com os nossos cérebros", de Nicholas Carr, e apresente o resultado dessa leitura... abordando sucintamente as principais ideias, conclusões do autor, dados da editora... O que você escreveria?</td>
+                            <td>Observe que a situação comunicativa em que vocês se encontram indica que o gênero textual mais indicado seria uma resenha. Um resumo talvez atendesse parcialmente as exigências feitas.</td>
+                        </tr>
+                        <tr>
+                            <td>Ao serem publicadas as notas das provas finais de seu curso, você se deu conta de que o professor acabou esquecendo de lançar a nota de um trabalho que você e seus colegas de grupo realizaram... O que você escreveria?</td>
+                            <td>A situação social de comunicação na qual você se encontra indica que o gênero textual mais apropriado é um e-mail.</td>
+                        </tr>
+                        <tr>
+                            <td>Você marcou a ida a um show de rock no final da tarde com um amigo que há muito tempo você não encontra... Ocorre que você se lembrou... que se comprometeu a redigir as considerações finais do TCC e não terá mais tempo. O que você escreveria?</td>
+                            <td>O contexto indicará que sua mensagem ao colega poderá ser estruturada no gênero mensagem de texto, via WhatsApp... Você também poderia ligar, nesse caso, o gênero textual escolhido seria ligação telefônica.</td>
+                        </tr>
+                    </table>
+                </div>
+                <p><em>Quadro baseado no original.</em></p>
+
+                <p>Embora nosso quadro tenha priorizado gêneros textuais escritos, convém lembrá-lo de que o que temos chamado de gêneros textuais não se restringe a essa modalidade expressiva, ou seja, os gêneros também são perceptíveis em situações de comunicação oral. Nesse sentido, poderíamos citar alguns gêneros textuais orais como entrevista, debate, discurso, conversa informal, reunião, seminário, conferência etc. Passemos agora à relação existente entre os gêneros textuais e as situações sociais de usos da língua.</p>
+            </div>
+
+            <div class="card">
+                <h2>Gêneros Textuais e as Situações Sociais de Usos da Língua</h2>
+                <p>Como os gêneros textuais estão intrinsicamente ligados às mais diversas situações sociais e reais de usos da língua (escrita ou falada), situações essas que nos levam a falar ou a escrever sobre algo, sempre com um propósito específico, não se pode estabelecer uma lista completa de gêneros textuais. Os gêneros são tão variados como são as situações comunicativas. Se entendermos que certo gênero funciona de maneira satisfatória em uma dada situação, nossa tendência é utilizá-lo.</p>
+                <p>Dessa forma, a depender de nossas demandas do dia a dia, da nossa atuação profissional e mesmo de nossas escolhas pessoais, somos levados a escrever um(a):</p>
+                
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <td>Resenha</td>
+                            <td>Resumo acadêmico</td>
+                            <td>Carta comercial</td>
+                            <td>Carta aberta</td>
+                            <td>Carta pessoal</td>
+                        </tr>
+                        <tr>
+                            <td>Carta ao leitor</td>
+                            <td>Carta de reclamação</td>
+                            <td>Diário</td>
+                            <td>Prova</td>
+                            <td>Sinopse</td>
+                        </tr>
+                        <tr>
+                            <td>Notícia</td>
+                            <td>Reportagem</td>
+                            <td>Entrevista</td>
+                            <td>Artigo de opinião</td>
+                            <td>Artigo científico</td>
+                        </tr>
+                        <tr>
+                            <td>Requerimento</td>
+                            <td>Memorando</td>
+                            <td>Biografia</td>
+                            <td>Abaixo-assinado</td>
+                            <td>Contracapa de livro</td>
+                        </tr>
+                        <tr>
+                            <td>Orelha de livro</td>
+                            <td>Verbete</td>
+                            <td>Regra de jogo</td>
+                            <td>Poema</td>
+                            <td>Fábula</td>
+                        </tr>
+                        <tr>
+                            <td>Conto</td>
+                            <td>Crônica</td>
+                            <td>Romance</td>
+                            <td>Mensagem de texto</td>
+                            <td>Receita médica</td>
+                        </tr>
+                        <tr>
+                            <td>Receita culinária</td>
+                            <td>Bilhete</td>
+                            <td>Lista de compras</td>
+                            <td>Post de blog</td>
+                            <td>Legenda de foto</td>
+                        </tr>
+                        <tr>
+                            <td>Relatório</td>
+                            <td>Ata de reunião</td>
+                            <td>Dedicatória</td>
+                            <td>Fichamento</td>
+                            <td>Anotações de aula</td>
+                        </tr>
+                        <tr>
+                            <td>Convite</td>
+                            <td>Declaração de amor</td>
+                            <td>Veredicto</td>
+                            <td>Trabalho de conclusão de curso</td>
+                            <td>E-mail</td>
+                        </tr>
+                    </table>
+                </div>
+                <p style="text-align: center; font-size: 0.95em; color: #555; margin-top: 10px;">
+                    <em>FARACO, C. A.; VIEIRA F. E. Escrever na universidade 1: Fundamentos. São Paulo: Parábola, 2019, p. 74. (Adaptada).</em>
+                </p>
+
+                <p>Como se pode observar, trata-se de uma lista realmente grande que pode ser tranquilamente ampliada, pois cada esfera da atividade humana se vale de um amplo número de gêneros, os quais explicitam as condições específicas e também as finalidades de cada uma dessas esferas.</p>
+            </div>
+
+            <div class="card">
+                <h2>Gêneros Textuais e Convenção Composicional</h2>
+                <p>Cada um dos gêneros apresentados no capítulo anterior apresenta uma série de convenções composicionais. Trata-se da presença de certos padrões estruturais recorrentes na escrita desses gêneros. Não estamos falando de padrões enrijecidos, mas de presença relativamente estável de determinados padrões estruturais.</p>
+                <p>Por exemplo: é muito provável que uma dissertação escolar apresente pelo menos três partes: uma introdução com o tema a ser tratado, o desenvolvimento do tema e a conclusão. Se tomarmos uma ata de reunião, certamente, perceberemos que os parágrafos são redigidos sem deixarem espaços, a fim de se evitarem acréscimos. Também notaremos que o tempo dos verbos é o pretérito perfeito do indicativo. Já um poema, é a própria disposição gráfica das palavras em versos e em estrofes que regrem... Dessa forma, podemos afirmar que todo gênero se organiza dentro de certa estrutura composicional, ainda que essa estrutura não seja rigorosamente fixa.</p>
+                <p>O reconhecimento desses padrões estruturais e linguísticos pode fazer a diferença e pode fazer parte de sua aprendizagem de escrita. Quanto mais familiarizados estivermos com essas estruturas e reconhecermos os seus contextos de uso, melhor será nossa expressão escrita ou mesmo oral. Contudo, seria um equívoco reduzirmos o aprendizado da escrita de um gênero à assimilação de apenas um conjunto de padrões formais... Acima disso, é preciso compreender quais são os objetivos que podemos atingir. Nesse sentido, podemos afirmar que os gêneros são formas de inserção sociocultural. (FARACO, C. A.; VIEIRA F. E., 2019, p. 75).</p>
+            </div>
+
+            <div class="card">
+                <h2>Formas de Inserção Sociocultural e Graus de Formalidade</h2>
+                <p>Um mesmo tema pode ser tratado por gêneros textuais diferentes, isso ocorre, porque cada gênero procura atingir uma demanda sociodiscursiva particular, ou seja, ele atende a uma função particular. No contexto da pandemia do Covid-19, por exemplo, o tema figurou nos mais diferentes gêneros: notícia de jornal, redação acadêmica, bilhetes, crônicas, relatórios, entrevistas etc.</p>
+                <p>É justamente essa diversidade de funções sociocomunicativas diferentes e o fato de circularem em situações sociais também diferentes que fazem com que os gêneros acima apresentem forma composicionais bastante particulares. Não é difícil de se perceber, nas nossas práticas cotidianas de comunicação, que alguns gêneros requerem mais formalidade que outros. O grau de formalidade de uma ata é muito maior do que o de um diário, por exemplo. É costumeira a divisão dos gêneros escritos em informais, semiformais, formais e ultraformais.</p>
+                
+                <div class="flex-columns">
+                    <div class="column">
+                        <h3>Gêneros Informais</h3>
+                        <ul>
+                            <li>Carta pessoal</li>
+                            <li>Diário</li>
+                            <li>Crônica</li>
+                            <li>Mensagem de texto</li>
+                            <li>Bilhete</li>
+                            <li>Post de blog</li>
+                            <li>Dedicatória</li>
+                            <li>Declaração de amor</li>
+                        </ul>
+                    </div>
+                    <div class="column" style="background-color: var(--pastel-pink);">
+                        <h3>Gêneros Semiformais</h3>
+                        <ul>
+                            <li>Carta de leitor</li>
+                            <li>Sinopse</li>
+                            <li>Entrevista</li>
+                            <li>Artigo de opinião</li>
+                            <li>Biografia</li>
+                            <li>Poema / Fábula / Conto</li>
+                            <li>Notícia / Reportagem</li>
+                            <li>Anotações de aula</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Gêneros Formais</h3>
+                        <ul>
+                            <li>Resenha</li>
+                            <li>Resumo acadêmico</li>
+                            <li>Carta comercial</li>
+                            <li>Prova</li>
+                            <li>Artigo científico</li>
+                            <li>Receita médica</li>
+                            <li>Relatório</li>
+                            <li>Fichamento</li>
+                        </ul>
+                    </div>
+                    <div class="column" style="background-color: var(--pastel-pink);">
+                        <h3>Gêneros Ultraformais</h3>
+                        <ul>
+                            <li>Requerimento</li>
+                            <li>Memorando</li>
+                            <li>Abaixo-assinado</li>
+                            <li>Ata de reunião</li>
+                            <li>Lei</li>
+                            <li>Veredicto</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p>Como é possível perceber, no domínio acadêmico, a predominância é de gêneros formais como resenha, resumo, prova, artigo científico, relatório, fichamento entre outros. Outros gêneros também de extração formal que costumam muito figurar em ambientes acadêmicos são: monografia, dissertação, tese, projeto de pesquisa, ensaios, plano de curso etc.</p>
+            </div>
+
+            <div class="card">
+                <h2>Definindo Gênero Textual</h2>
+                <p>Para entendermos melhor a definição de gêneros textuais, vamos agora analisar rapidamente um gênero bastante solicitado aos alunos de graduação: a resenha... Escolhemos um trecho da resenha acadêmica do livro As Políticas linguísticas, de J. Calvet:</p>
+                
+                <blockquote>
+                    "Como um livro introdutório, o livro é altamente recomendável. Os capítulos são redigidos numa linguagem acessível aos iniciantes... Salta aos olhos a ausência de uma discussão detalhada da Índia... Também chama a atenção a ausência de qualquer menção à situação linguística nos países como Estados Unidos e Grã-Bretanha... Mas nada do que apontei nos parágrafos anteriores como sendo questões pontuais que deixaram a desejar no tratamento que Calvet dá ao tópico subtrai o mérito do seu livro... O livro vem ao mercado brasileiro em um momento muito oportuno... (RAJAGOPALAN apud FARAÇO, C. A.; VIEIRA, F. C. p. 106-107)."
+                </blockquote>
+
+                <p>A leitura do trecho da resenha nos permite afirmar que, no âmbito do conceito de gênero textual, trata-se de um texto que nasce a partir de uma necessidade empírica de comunicação, que costuma circular no domínio discursivo jornalístico ou acadêmico, em que o grau de formalidade é o formal e a função sociocomunicativa é informar o leitor sobre uma determinada obra.</p>
+                <p>Para tanto, recorremos ao acadêmico Luiz Antônio Marcuschi que... é bastante didático:</p>
+                <blockquote>
+                    "Gênero textual se refere aos textos materializados em situações comunicativas recorrentes. Os gêneros textuais são os textos que encontramos em nossa vida diária e que apresentam padrões sociocomunicativos característicos... Como tal, os gêneros são formas textuais escritas ou orais bastante estáveis, histórica e socialmente situadas." (MARCUSCHI, L. A., 2008, p. 155).
+                </blockquote>
+            </div>
+
+            <div class="card">
+                <h2>Tipos Textuais e Gêneros Textuais</h2>
+                <p>A noção de tipo textual tem outro enfoque e tende a ser mais estática. A diferença principal entre tipo textual e gênero textual está na função e na estrutura de cada um deles. Os chamados tipos textuais referem-se a estruturas e objetivos textuais gerais, como narrar, descrever, expor ou argumentar. Já os gêneros textuais... são formas específicas de comunicação que surgem em contextos sociais e culturais, como um conto, uma receita culinária ou uma resenha.</p>
+                
+                <blockquote>
+                    "Tipo textual designa uma espécie de construção teórica (em geral uma sequência subjacente aos textos) definida pela natureza linguística de sua composição... Em geral os tipos textuais abrangem cerca de meia dúzia de categorias conhecidas como narração, exposição, injunção, descrição e argumentação." (MARCUSCHI, L. A., 2008, p. 154 e 155).
+                </blockquote>
+
+                <p>Enquanto estudantes... nos é solicitado a todo momento que dissertemos sobre um determinado tema, que narremos uma história, que façamos a descrição de algo etc. Um texto injuntivo visa dar instruções ou recomendações (ex: manual). Sobre descrição bastaria informar que detalha pessoas, objetos, lugares. Um texto expositivo tem como objetivo central informar de forma neutra, não visa convencer como o argumentativo. </p>
+                
+                <p>Vejamos a seguinte carta pessoal fictícia demonstrando a mistura de tipos:</p>
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <th>Gênero textual - carta pessoal</th>
+                            <th>Tipo textual predominante</th>
+                        </tr>
+                        <tr><td>São Paulo, 10 de maio de 2025</td><td>Descritiva</td></tr>
+                        <tr><td>Querido Thiago</td><td>Injuntiva</td></tr>
+                        <tr><td>Saí de Rio Claro ontem bem cedo.</td><td>Narrativa</td></tr>
+                        <tr><td>A viagem até Ribeirão Preto foi fantástica!</td><td>Expositiva</td></tr>
+                        <tr><td>Escrevo pra saber de você.</td><td>Injuntiva</td></tr>
+                    </table>
+                </div>
+
+                <p>Em outras palavras, os tipos textuais são recorrentes dentro dos gêneros textuais. As expressões "tipo textual" e "gênero textual" não se opõem, mas se complementam e se integram.</p>
+            </div>
+
+            <div class="card">
+                <h2>Fatores de Textualidade: Coesão e Coerência</h2>
+                <p>Textualizar está relacionado com o processo de codificação de uma ideia, ou seja, consiste em transformar pensamento em texto. O processo de textualidade também compreende um conjunto de características e fatores que são responsáveis por garantir que algo seja percebido como texto. Normalmente costuma-se associar o processo a sete fatores: coesão, coerência, intencionalidade, aceitabilidade, situacionalidade, informatividade e intertextualidade. Dois estão "centrados no texto" (coesão e coerência); os demais, no "usuário". (Kock, 2024, p. 45).</p>
+                
+                <p><strong>Coesão:</strong> É a forma como partes do texto se interligam. São palavras ou expressões usadas para fazer referências, substituir termos ou dar sequência (conjunções, preposições, pronomes, advérbios).<br>
+                Ex1: <b>Ana</b> e <b>Paula</b> têm o mesmo problema: <em><b>elas</b></em> são generosas demais. (Coesão por substituição pelo pronome "elas").<br>
+                Ex2: Thiago fala inglês fluentemente. <em><b>Mesmo assim</b></em> está desempregado há um ano e meio. (Conexão lógica).</p>
+                
+                <p><strong>Coerência:</strong> Fala-se em sentido, em compreensão, em sequência lógica. A coerência está no âmbito do entendimento, no campo das ideias, ao passo que a coesão está no campo da expressão. A coesão é percebida no texto, já a coerência está na cabeça do leitor.<br>
+                Ex3: Thiago fala inglês fluentemente. <em><b>Por isso</b></em> está desempregado há um ano e meio. (Carece de coerência/lógica no nosso contexto).</p>
+            </div>
+
+            <div class="card">
+                <h2>Situacionalidade e Informatividade</h2>
+                <p>Por <strong>situacionalidade</strong> compreendem-se todos aqueles elementos que apontam para o contexto em que um dado texto foi redigido (fatores culturais, históricos, sociais etc.). Na carta pessoal, por exemplo, "São Paulo, 10 de maio de 2025" nos localiza no tempo e no espaço. O grau de formalidade também é uma marca de situacionalidade.</p>
+                <blockquote>
+                    "Há sempre uma mediação entre o mundo real e o mundo construído pelo texto." (KOCH, 2015, p. 50).
+                </blockquote>
+                
+                <p>A <strong>informatividade</strong> classifica um texto a partir de graus: baixo, médio e alto. Um texto com grau baixo apresenta informações que já sabemos; o elevado opera somente com informações novas. O ideal é um texto que distribui sua informatividade entre os graus médio e o elevado.</p>
+            </div>
+
+            <div class="card">
+                <h2>Intertextualidade, Intencionalidade e Aceitabilidade</h2>
+                <p><strong>Intertextualidade:</strong> É o diálogo que um texto mantém com outros textos, sua forma mais convencional é a citação. Mikhail Bakhtin foi o primeiro a teorizar sobre esse princípio dialógico da linguagem. Mais tarde, Júlia Kristeva ampliou o conceito para "intertextualidade" (citação, paráfrase, paródia). Exemplo: O manifesto de Oswald de Andrade "Tupi or not Tupi", dialogando com o "To be, or not to be" de Shakespeare. No âmbito acadêmico, isso se dá por meio de acúmulos, ou seja, recuperando o que foi construído através de citações.</p>
+                
+                <p><strong>Intencionalidade:</strong> Relacionada com aquele que produz o texto. "Refere-se aos diversos modos como os sujeitos usam textos para perseguir e realizar suas intenções comunicativas..." (KOCH, 2015, p. 51).</p>
+
+                <p><strong>Aceitabilidade:</strong> A atitude do leitor em cooperar. Umberto Eco afirmava que "todo texto é uma máquina preguiçosa pedindo ao leitor que faça uma parte do seu trabalho". A não aceitabilidade pode gerar desmotivação para a leitura, falta de credibilidade e ineficiência.</p>
+            </div>
+
+            <div class="card">
+                <h2>Hipertexto</h2>
+                <p>Com o advento de tecnologias relacionadas à computação, fala-se muito em hipertexto. O prefixo "hiper-" (grande, amplo) já indica um texto que pode não ter fim. No mundo acadêmico, o hipertexto já existia em notas de rodapé e referências, funcionando como os <b><i>links</i></b> da internet.</p>
+                <p>O hipertexto dá ao leitor certa liberdade em traçar seu percurso, as experiências de leitura nunca serão as mesmas para todos os leitores.</p>
+                <p>Características do hipertexto, segundo Koch (2015, p. 76):</p>
+                <ul>
+                    <li><b>Não Linearidade</b> (característica central);</li>
+                    <li><b>Volatilidade</b>, devida à natureza virtual;</li>
+                    <li><b>Espacialidade Topográfica</b> e <b>Fragmentariedade</b>;</li>
+                    <li><b>Multissemiose</b> (absorção de ícones, efeitos, palavras);</li>
+                    <li><b>Interatividade</b> e <b>Iteratividade</b>;</li>
+                    <li><b>Descentração</b> (deslocamento indefinido de tópicos).</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Multimodalismo e Multiletramentos</h2>
+                <p>Vivemos numa "batalha semiótica", onde meios de comunicação competem para agarrar nossa atenção usando imagens, sons, cores e movimentos para nos convencer a executar ações. O termo <strong>multimodalismo</strong> se refere a esse tipo de comunicação que se vale de diferentes modos de expressão, conjugando texto escrito com áudio e vídeo de forma mais efetiva e envolvente.</p>
+                
+                <p>Isso exigiu o surgimento da ideia de <strong>multiletramentos</strong> (cunhado no final dos anos 1990 pelo Grupo de Nova Londres). Diferentemente do letramento antigo (só alfabetização gráfica), ser multiletrado significa ser capaz de compreender e saber utilizar os sentidos das formas, disposições gráficas, sons, cores e movimentos. Passamos parte de nossos dias nas redes virtuais, o que contribui diretamente para a assimilação de saberes e técnicas que aumentam nosso multiletramento.</p>
+            </div>
+        </div>
+
+        <footer class="footer-border">
+            <p><strong>Síntese:</strong> Esta unidade foi dedicada aos estudos dos gêneros e tipos textuais, essenciais para a expressão na vida acadêmica, além de explorar fatores de textualidade (coesão, coerência, etc.) e as dinâmicas digitais de hipertexto, multimodalismo e multiletramento.</p>
+            <p><em>Referências: FARACO, C.A.; VIEIRA, F.E. (2019) / KOCH, I.G.V. (2015) / MARCUSCHI, L.A. (2008).</em></p>
+        </footer>
+    </div>
+
+    <script>
+        // Mapeamento dos nomes reais das abas para exibir nos resultados
+        const tabNamesMap = {
+            'tab-guia': 'Rápido',
+            'tab-resumo': 'Resumo',
+            'tab-completa2': 'Unidade 2.0',
+            'tab-completa1': 'Unidade 2'
+        };
+
+        // Inicializar os cards armazenando o HTML original e criando IDs dinâmicos
+        document.addEventListener("DOMContentLoaded", () => {
+            let cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.id = 'card-' + index;
+                card.dataset.originalHtml = card.innerHTML; // Salva o HTML intacto
+                
+                let parentTab = card.closest('.tab-content');
+                card.dataset.tabId = parentTab.id;
+                
+                let titleEl = card.querySelector('h2');
+                card.dataset.title = titleEl ? titleEl.innerText : "Conteúdo";
+            });
+        });
+
+        // Alternar abas
+        function openTab(evt, tabName) {
+            var tabcontent = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            
+            var tablinks = document.getElementsByClassName("tab-btn");
+            for (var i = 0; i < tablinks.length; i++) {
+                if(tablinks[i].id !== 'btn-foco') {
+                    tablinks[i].classList.remove("active");
+                }
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            
+            if (evt) {
+                evt.currentTarget.classList.add("active");
+            } else {
+                // Se chamado via código (clicando no resultado), ativa o botão correspondente
+                let targetBtn = document.querySelector(`button[onclick*="${tabName}"]`);
+                if(targetBtn) targetBtn.classList.add("active");
+            }
+            
+            // Força o re-filtro para garantir que os itens continuem destacados se a busca estiver ativa
+            performSearch(false);
+        }
+
+        // Função do Modo Foco (Tela Cheia)
+        function toggleFullScreen() {
+            var doc = window.document;
+            var docEl = doc.documentElement;
+            var requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            var cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+            if(!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                requestFullScreen.call(docEl);
+                document.getElementById('btn-foco').innerHTML = "&#8630"; 
+            } else {
+                cancelFullScreen.call(doc);
+                document.getElementById('btn-foco').innerHTML = "⛶";
+            }
+        }
+
+        // Função inteligente para destacar o HTML sem quebrar tags
+        function highlightHTML(html, query) {
+            let escapedQuery = query.replace(/[\-\[\]\/\{\}\(\)\*\+\?\.\\\^\$\|]/g, "\\$&");
+            let regex = new RegExp("(" + escapedQuery + ")", 'gi');
+            
+            // Divide o HTML por tags para substituir texto apenas do lado de fora das tags
+            let parts = html.split(/(<[^>]*>)/);
+            for (let i = 0; i < parts.length; i++) {
+                if (!parts[i].startsWith('<')) {
+                    parts[i] = parts[i].replace(regex, "<mark class='highlight'>$1</mark>");
+                }
+            }
+            return parts.join('');
+        }
+
+        // Mostrar/Ocultar dropdown de resultados ao clicar no input
+        function toggleResultsDropdown() {
+            let input = document.getElementById('searchInput').value.trim();
+            if (input.length >= 2) {
+                document.getElementById('searchResults').style.display = 'block';
+            }
+        }
+
+        // Fechar dropdown clicando fora
+        document.addEventListener('click', function(event) {
+            let searchWrapper = document.getElementById('searchWrapper');
+            if (!searchWrapper.contains(event.target)) {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+
+        // Navegar para o resultado e rolar até ele
+        function goToResult(tabId, cardId) {
+            openTab(null, tabId);
+            document.getElementById('searchResults').style.display = 'none';
+            
+            setTimeout(() => {
+                let card = document.getElementById(cardId);
+                // Rola para o elemento centralizando na tela (com pequeno recuo para não ficar colado no header)
+                card.scrollIntoView({behavior: 'smooth', block: 'center'});
+            }, 150);
+        }
+
+        // Executar a busca principal
+        function performSearch(showDropdown = true) {
+            let input = document.getElementById('searchInput').value.trim().toLowerCase();
+            let allCards = document.querySelectorAll('.card');
+            let resultsList = document.getElementById('resultsList');
+            let resultsContainer = document.getElementById('searchResults');
+            
+            resultsList.innerHTML = '';
+            let matchCount = 0;
+
+            if(input.length < 2) { // Só busca se tiver 2 ou mais letras
+                resultsContainer.style.display = 'none';
+                allCards.forEach(card => {
+                    card.innerHTML = card.dataset.originalHtml; // Restaura HTML
+                    card.style.display = ''; // Limpa filtro
+                });
+                return;
+            }
+
+            allCards.forEach(card => {
+                let originalHtml = card.dataset.originalHtml;
+                // Removemos o HTML do texto para uma busca limpa (só no texto visível)
+                let tempDiv = document.createElement('div');
+                tempDiv.innerHTML = originalHtml;
+                let plainText = tempDiv.innerText.toLowerCase();
+
+                if (plainText.includes(input)) {
+                    card.innerHTML = highlightHTML(originalHtml, input);
+                    card.style.display = 'block';
+                    matchCount++;
+                    
+                    // Adicionar na lista suspensa
+                    let tabName = tabNamesMap[card.dataset.tabId];
+                    let li = document.createElement('li');
+                    li.innerHTML = `<a href="javascript:void(0)" onclick="goToResult('${card.dataset.tabId}', '${card.id}')">📍 Aba: <strong>${tabName}</strong> > ${card.dataset.title}</a>`;
+                    resultsList.appendChild(li);
+                    
+                } else {
+                    card.innerHTML = originalHtml; // Tira highlight
+                    card.style.display = 'none'; // Esconde card
+                }
+            });
+
+            if (matchCount === 0) {
+                resultsList.innerHTML = `<li class="search-no-results">Nenhum resultado encontrado para "${input}"</li>`;
+            }
+
+            if (showDropdown) {
+                resultsContainer.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
